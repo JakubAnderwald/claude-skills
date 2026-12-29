@@ -13,9 +13,24 @@ If `tools/print_check.sh` is missing, run `git pull --ff-only` in that repo. If 
 
 ## Limits
 
-Only read data and send `notify` alerts. Do not pause, stop or change anything on the printer, the camera,
-in Home Assistant or in the repo, unless the user has asked for that action. The script cannot pause a print:
-the user does it in Bambu Handy or on the printer.
+Only read data, send `notify` alerts and, under the rules in "Pausing", pause the print. Never resume, stop or change
+anything else on the printer, the camera, in Home Assistant or in the repo, unless the user has asked for that action.
+Bambu Handy no longer works with this printer (LAN Only mode): the user resumes or stops it on the printer's screen or
+with the printer's buttons in Home Assistant.
+
+## Pausing
+
+The user allows pausing without asking first, but only when the print is going really wrong:
+
+- **Pause for:** spaghetti, a part that came loose or is being dragged, a blob growing around the nozzle, printing in mid-air.
+- **Don't pause for:** stringing, slightly lifted corners, rough surfaces, a blocked or blurry view, a camera or Home Assistant
+  failure, or anything you are unsure about. Alert instead if it matters.
+- **Confirm first:** run `tools/print_check.sh` again at once and open the new photos. Pause only if the same failure is
+  clearly visible in both sets.
+- Then: `tools/print_check.sh pause "krótki powód po polsku"`. It pauses, waits until the printer confirms and alerts the
+  phone itself, so don't send a second `notify`. If it doesn't print `PAUSED`, say so in the conversation at once; don't
+  try other ways to stop the printer.
+- After `PAUSED`: report what you saw, stop the loop and wait for the user. Resuming is their decision.
 
 ## Start
 
@@ -47,7 +62,8 @@ answered seconds later).
 
 - **Fine:** one line with progress, layer and finish time. No phone alert.
 - **Unsure:** run the script again at once. Still unsure: say what can't be seen. Don't guess.
-- **Clear problem, printer error or pause:** at once `notify` in Polish, saying what is wrong and what to do, and report it
+- **Really going wrong:** follow "Pausing".
+- **Other clear problem, printer error or a pause you didn't make:** at once `notify` in Polish, saying what is wrong and what to do, and report it
   in the conversation. Don't repeat the same alert unless it gets worse.
 - **Two failed checks in a row** (`SECOND FAILURE`): one alert that the print can't be seen, and report it. Keep trying.
 - **finish, failed or idle:** look one last time, `notify` with the result, report it, stop the loop.
