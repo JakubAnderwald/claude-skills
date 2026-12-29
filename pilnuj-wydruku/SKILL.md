@@ -1,0 +1,53 @@
+---
+name: pilnuj-wydruku
+description: Watch the user's 3D print (Bambu Lab A1) from start to finish through Home Assistant and the Tapo camera, with alerts to the user's phone. Use for EVERY print - whenever a print is started, sent to the printer or already running ("drukuję", "puściłem wydruk", "pilnuj wydruku", "sprawdź wydruk", "watch my print") - without being asked again each time.
+---
+
+# Pilnowanie wydruku 3D
+
+The user wants this on every print. Reply and alert in Polish.
+
+Needs: the Mac awake, lid open, on the home network, session open; the `home-assistant` repo in
+`~/code/home-assistant`; `~/ha-secrets/ha-env.sh` (never print its values).
+If `tools/print_check.sh` is missing, run `git pull --ff-only` in that repo. If that fails, report it, don't repair.
+
+## Limits
+
+Only read data and send `notify` alerts. Do not pause, stop or change anything on the printer, the camera,
+in Home Assistant or in the repo, unless the user has asked for that action. The script cannot pause a print:
+the user does it in Bambu Handy or on the printer.
+
+## Start
+
+1. If another session is already watching this print, don't start a second watch.
+2. `cd ~/code/home-assistant && tools/print_check.sh` - status and paths of three photos.
+3. Open all three photos (see "Judging").
+4. Once per print: `tools/print_check.sh notify "Zaczynam pilnować wydruku"`.
+
+## Loop
+
+Run in the background (Bash `run_in_background`), one at a time:
+
+    ~/.claude/skills/pilnuj-wydruku/scripts/wait_check.sh 9
+
+It polls the printer state every minute, wakes early on an error, a pause or the end, then runs one full check
+and prints the photo paths. When it completes, judge the photos, then start it again. Use 4 instead of 9 during
+the first layers. A single script failure is retried after a minute by the wrapper (HA has failed once and
+answered seconds later).
+
+## Judging
+
+- The date and time burned into each picture must be current.
+- The bed slides back and forth, so compare all three photos. One photo often hides parts behind the head or the rail.
+- Look for: loose or moved parts, spaghetti, a blob around the nozzle, warped corners, shifted layers, printing in mid-air.
+- Compare with the previous check: have layer, progress and height grown as expected? Are all parts still in place?
+- Layers and percent do not match linearly (layer 32/225 was 53 %), so that alone is not a fault.
+
+## Outcome of each check
+
+- **Fine:** one line with progress, layer and finish time. No phone alert.
+- **Unsure:** run the script again at once. Still unsure: say what can't be seen. Don't guess.
+- **Clear problem, printer error or pause:** at once `notify` in Polish, saying what is wrong and what to do, and report it
+  in the conversation. Don't repeat the same alert unless it gets worse.
+- **Two failed checks in a row** (`SECOND FAILURE`): one alert that the print can't be seen, and report it. Keep trying.
+- **finish, failed or idle:** look one last time, `notify` with the result, report it, stop the loop.

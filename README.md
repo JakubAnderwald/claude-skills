@@ -9,6 +9,7 @@ Shared Claude Code skills, synced across machines via git.
 | `/push` | Commit, push, poll CI/CD & review comments, fix issues in a loop until green |
 | `/merge` | Merge current PR to main (CI green + comments resolved), clean up branch & worktree |
 | `/watch` | Watch a video (URL or local path): scene-change frames + on-device transcript + a dense 0–10s hook microscope, into a structured report written in the video's own language and printed into the chat |
+| `/pilnuj-wydruku` | Watch a 3D print through Home Assistant and the camera until it ends: photos about every 10 min, printer state every minute, phone alerts (needs the `home-assistant` repo and its secrets file) |
 
 ## Setup on a new machine
 
