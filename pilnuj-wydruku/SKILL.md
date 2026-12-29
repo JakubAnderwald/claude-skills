@@ -15,8 +15,22 @@ If `tools/print_check.sh` is missing, run `git pull --ff-only` in that repo. If 
 
 Only read data, send `notify` alerts and, under the rules in "Pausing", pause the print. Never resume, stop or change
 anything else on the printer, the camera, in Home Assistant or in the repo, unless the user has asked for that action.
-Bambu Handy no longer works with this printer (LAN Only mode): the user resumes or stops it on the printer's screen or
-with the printer's buttons in Home Assistant.
+Bambu Handy no longer works with this printer (LAN Only mode). The user can also press Wstrzymaj, Wznów or Zatrzymaj on the
+Drukarka 3D tab in Home Assistant, or use the printer's screen.
+
+## Commands (in `~/code/home-assistant`)
+
+| Command | When |
+|---|---|
+| `tools/print_check.sh` | status and three photos, any time |
+| `tools/print_check.sh notify "tekst"` | phone alert |
+| `tools/print_check.sh pause "powód"` | the user asks, or on your own under "Pausing" |
+| `tools/print_check.sh resume` | **only** when the user says so in the conversation |
+| `tools/print_check.sh stop` | **only** when the user says so; it can't be undone, so ask "na pewno?" once first |
+
+Pause, resume and stop wait until the printer confirms (`PAUSED`, `RESUMED`, `STOPPED`). Any other output means it didn't
+work or isn't confirmed: say so at once. Before resuming, look at fresh photos and warn the user if the failure is still there.
+After resuming, carry on with the loop.
 
 ## Pausing
 
