@@ -13,7 +13,7 @@ If `tools/print_check.sh` is missing, run `git pull --ff-only` in that repo. If 
 
 ## Limits
 
-Only read data, send `notify` alerts and, under the rules in "Pausing", pause the print. Never resume, stop or change
+Only read data, send `notify` alerts, switch the printer's light and, under the rules in "Pausing", pause the print. Never resume, stop or change
 anything else on the printer, the camera, in Home Assistant or in the repo, unless the user has asked for that action.
 Bambu Handy no longer works with this printer (LAN Only mode). The user can also press Wstrzymaj, Wznów or Zatrzymaj on the
 Drukarka 3D tab in Home Assistant, or use the printer's screen.
@@ -27,6 +27,11 @@ Drukarka 3D tab in Home Assistant, or use the printer's screen.
 | `tools/print_check.sh pause "powód"` | the user asks, or on your own under "Pausing" |
 | `tools/print_check.sh resume` | **only** when the user says so in the conversation |
 | `tools/print_check.sh stop` | **only** when the user says so; it can't be undone, so ask "na pewno?" once first |
+| `tools/print_check.sh light on` / `light off` | the user asks, or on your own when the photos are hard to judge |
+
+In a dark room, light off = even black-and-white night vision; light on = colour, but the bed can glare. If a photo is hard to
+judge, try the other setting and take new photos. When the watch ends, put the light back as it was before you changed it
+(`light =` in the status output).
 
 Pause, resume and stop wait until the printer confirms (`PAUSED`, `RESUMED`, `STOPPED`). Any other output means it didn't
 work or isn't confirmed: say so at once. Before resuming, look at fresh photos and warn the user if the failure is still there.
