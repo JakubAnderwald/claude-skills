@@ -29,7 +29,8 @@ Drukarka 3D tab in Home Assistant, or use the printer's screen.
 | `tools/print_check.sh stop` | **only** when the user says so; it can't be undone, so ask "na pewno?" once first |
 | `tools/print_check.sh light on` / `light off` | the user asks, or on your own when the photos are hard to judge |
 
-In a dark room, light off = even black-and-white night vision; light on = colour, but the bed can glare. If a photo is hard to
+In a dark room, light off = even black-and-white night vision. Light on = the bed glares, and the camera may or may not switch
+to colour (its `auto` mode decides; seen both ways). If a photo is hard to
 judge, try the other setting and take new photos. When the watch ends, put the light back as it was before you changed it
 (`light =` in the status output).
 
